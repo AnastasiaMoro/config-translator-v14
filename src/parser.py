@@ -1,7 +1,7 @@
 """Module for parsing config text into an AST."""
 
 from typing import Any, Dict, List
-from lark import Lark, Transformer, UnexpectedInput
+from lark import Lark, Transformer, UnexpectedInput, VisitError
 from .grammar import CONFIG_GRAMMAR
 
 
@@ -11,6 +11,10 @@ class ConfigTransformer(Transformer):
     def __init__(self) -> None:
         """Initializes the transformer with empty context."""
         self.context: Dict[str, Any] = {}
+
+    def start(self, items: List[Any]) -> List[Dict[str, Any]]:
+        """Returns the list of statements."""
+        return list(items)
 
     def var_decl(self, items: List[Any]) -> Dict[str, Any]:
         """Processes variable declaration and saves it."""
@@ -52,5 +56,8 @@ def parse_config(text: str) -> List[Dict[str, Any]]:
     except UnexpectedInput as exc:
         raise SyntaxError(f"Syntax error: {exc}") from exc
     transformer = ConfigTransformer()
-    result = transformer.transform(tree)
-    return list(result.children)
+    try:
+        result = transformer.transform(tree)
+    except VisitError as exc:
+        raise ValueError(str(exc.orig_exc)) from exc.orig_exc
+    return result

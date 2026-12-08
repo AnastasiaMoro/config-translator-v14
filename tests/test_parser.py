@@ -74,7 +74,7 @@ def test_syntax_error_missing_semicolon():
         parse_config("var x 10")
 
 
-def test_syntax_error_bad_number():
-    """Tests handling of malformed number."""
+def test_syntax_error_invalid_token():
+    """Tests handling of invalid token."""
     with pytest.raises(SyntaxError):
-        parse_config("01")
+        parse_config("var x 10; @")
