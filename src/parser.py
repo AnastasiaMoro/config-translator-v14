@@ -1,7 +1,8 @@
 """Module for parsing config text into an AST."""
 
 from typing import Any, Dict, List
-from lark import Lark, Transformer, UnexpectedInput, VisitError
+from lark import Lark, Transformer, UnexpectedInput
+from lark.exceptions import VisitError
 from .grammar import CONFIG_GRAMMAR
 
 
@@ -13,8 +14,16 @@ class ConfigTransformer(Transformer):
         self.context: Dict[str, Any] = {}
 
     def start(self, items: List[Any]) -> List[Dict[str, Any]]:
-        """Returns the list of statements."""
+        """Returns the list of top-level statements."""
         return list(items)
+
+    def statement(self, items: List[Any]) -> Any:
+        """Passes through the single child of statement rule."""
+        return items[0]
+
+    def value(self, items: List[Any]) -> Any:
+        """Passes through the single child of value rule."""
+        return items[0]
 
     def var_decl(self, items: List[Any]) -> Dict[str, Any]:
         """Processes variable declaration and saves it."""
